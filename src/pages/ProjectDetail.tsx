@@ -5,23 +5,26 @@ import { motion } from 'framer-motion';
 import { SEO } from '@/components/common/SEO';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
-import { useGithubRepos } from '@/hooks/useGithub';
-import { mapRepoToProject } from '@/lib/mapRepoToProject';
-import { fallbackProjects } from '@/data/profile';
+import { usePublishedProjects } from '@/hooks/useProjects';
 import { getIcon } from '@/lib/icons';
 
 export default function ProjectDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const { t } = useTranslation();
-  const { data: repos } = useGithubRepos();
+  const { projects, isLoading } = usePublishedProjects();
   const ArrowLeft = getIcon('externalLink');
   const GithubIcon = getIcon('github');
   const ExternalIcon = getIcon('externalLink');
 
-  const project = useMemo(() => {
-    const list = repos?.length ? repos.map(mapRepoToProject) : fallbackProjects;
-    return list.find((p) => p.slug === slug);
-  }, [repos, slug]);
+  const project = useMemo(() => projects.find((p) => p.slug === slug), [projects, slug]);
+
+  if (isLoading && !project) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <div className="h-10 w-10 animate-spin rounded-full border-2 border-border border-t-primary" />
+      </div>
+    );
+  }
 
   if (!project) {
     return (

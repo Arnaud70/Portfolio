@@ -36,6 +36,11 @@ export function Footer() {
                 </a>
               </li>
             ))}
+            <li>
+              <Link to="/dashboard" className="text-sm text-text-muted transition-colors hover:text-primary">
+                {t('nav.dashboard')}
+              </Link>
+            </li>
           </ul>
         </div>
 

@@ -20,6 +20,20 @@ export const profile = {
   avatarUrl: '/images/avatar.jpg',
 };
 
+export const featuredGithubProjects = [
+  {
+    repository: 'EDOTEAM-BACK',
+    title: 'EDOTEAM — Plateforme de mise en relation',
+    description:
+      'Plateforme web de mise en relation géo-indexée entre clients et prestataires de services informels au Togo.',
+  },
+  {
+    repository: 'Portfolio',
+    title: 'Portfolio personnel',
+    description: 'Portfolio professionnel construit avec React, Vite et TypeScript.',
+  },
+] as const;
+
 export const socialLinks: SocialLink[] = [
   { id: 'github', label: 'GitHub', url: `https://github.com/${profile.githubUsername}`, icon: 'github' },
   { id: 'linkedin', label: 'LinkedIn', url: profile.linkedinUrl, icon: 'linkedin' },
@@ -129,59 +143,25 @@ export const certificationItems: CertificationItem[] = [
 export const fallbackProjects: Project[] = [
   {
     id: 'edoteam',
-    slug: 'edoteam',
-    title: 'EDOTEAM',
+    slug: 'EDOTEAM-BACK',
+    title: 'EDOTEAM — Plateforme de mise en relation',
     description:
       'Plateforme web de mise en relation géo-indexée entre clients et prestataires de services informels au Togo.',
     image: '/images/projects/edoteam.jpg',
-    technologies: ['React', 'NestJS', 'PostgreSQL', 'TypeScript'],
+    technologies: ['TypeScript', 'NestJS', 'PostgreSQL'],
     githubUrl: `https://github.com/${profile.githubUsername}/EDOTEAM-BACK`,
     category: 'web',
     status: 'in-progress',
     featured: true,
   },
   {
-    id: 'car-rental',
-    slug: 'location-de-voiture',
-    title: 'Plateforme de location de voitures',
-    description:
-      'Site web de location de voitures : recherche de véhicules, réservation en ligne et back-office de gestion de flotte.',
-    image: '/images/projects/car-rental.jpg',
-    technologies: ['PHP', 'MySQL', 'Bootstrap', 'JavaScript'],
-    category: 'web',
-    status: 'live',
-    demoUrl: 'https://edoteam.vercel.app/', 
-    featured: true,
-  },
-  {
-    id: 'crypto-exchange',
-    slug: 'echange-cryptomonnaies',
-    title: 'Plateforme d\u2019échange de cryptomonnaies',
-    description:
-      'Application web permettant l\u2019échange de cryptomonnaies pour une clientèle locale, avec suivi des transactions.',
-    image: '/images/projects/crypto.jpg',
-    technologies: ['JavaScript', 'PHP', 'MySQL'],
-    category: 'web',
-    status: 'live',
-  },
-  {
-    id: 'ecommerce-boutique',
-    slug: 'boutique-en-ligne',
-    title: 'Boutique en ligne',
-    description: 'Site e-commerce complet pour une boutique en ligne : catalogue produits, panier et commandes.',
-    image: '/images/projects/ecommerce.jpg',
-    technologies: ['HTML5', 'CSS3', 'PHP', 'MySQL'],
-    category: 'web',
-    status: 'live',
-  },
-  {
     id: 'portfolio',
-    slug: 'portfolio',
+    slug: 'Portfolio',
     title: 'Portfolio personnel',
-    description: 'Portfolio professionnel premium construit avec React 19, Vite, TypeScript et Framer Motion.',
+    description: 'Portfolio professionnel construit avec React, Vite et TypeScript.',
     image: '/images/projects/portfolio.jpg',
     technologies: ['React', 'Vite', 'TailwindCSS', 'Framer Motion'],
-    githubUrl: `https://github.com/${profile.githubUsername}/portfolio`,
+    githubUrl: `https://github.com/${profile.githubUsername}/Portfolio`,
     category: 'web',
     status: 'live',
     featured: true,

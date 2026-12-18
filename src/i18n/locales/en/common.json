@@ -13,6 +13,7 @@
     "certifications": "Certifications",
     "github": "GitHub",
     "contact": "Contact",
+    "dashboard": "Dashboard",
     "downloadCv": "Download my CV",
     "skipToContent": "Skip to main content"
   },
@@ -187,5 +188,108 @@
   },
   "common": {
     "loading": "Loading…"
+  },
+  "dashboard": {
+    "badge": "Admin Studio",
+    "title": "GitHub Repositories Dashboard",
+    "subtitle": "Review and customize your GitHub repositories before publishing them on your portfolio.",
+    "refresh": "Refresh GitHub",
+    "previewPublic": "View public site",
+    "viewProjectsPage": "Projects page",
+    "signOut": "Sign out",
+    "backToSite": "Back to public site",
+    "searchPlaceholder": "Search repositories by name, language, or description…",
+    "allLanguages": "All languages",
+    "statusVisible": "Published",
+    "statusHidden": "Hidden",
+    "togglePublic": "Shown on site",
+    "toggleHidden": "Hidden",
+    "showRepo": "Show {{name}} on public site",
+    "hideRepo": "Hide {{name}} from public site",
+    "edit": "Customize",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "empty": "No repositories match your filters.",
+    "emptyPublished": "No repositories are currently published. Enable one from the GitHub Repositories tab.",
+    "forbiddenTitle": "Access denied",
+    "forbiddenText": "The account {{email}} is not authorized to manage portfolio projects. Please sign in with your admin email.",
+    "notConfiguredTitle": "Neon Auth / API not configured",
+    "notConfiguredText": "Please configure VITE_NEON_AUTH_URL and VITE_API_URL in .env.local and restart the app.",
+    "nav": {
+      "overview": "Overview",
+      "repos": "GitHub Repos",
+      "published": "Public Site & Order",
+      "settings": "Account & Settings"
+    },
+    "overview": {
+      "recentPublished": "Currently visible on your public site",
+      "recentPublishedDesc": "These are the repositories visitors currently see on the home page and /projects.",
+      "manageAll": "Manage all repositories",
+      "languageBreakdown": "Language breakdown",
+      "quickTipsTitle": "Publishing workflow",
+      "quickTipsDesc": "1. Public GitHub repos are fetched automatically. 2. Toggle visibility ON or OFF per repository. 3. Customize title, description, category, and display order."
+    },
+    "publishedSection": {
+      "title": "Public display order",
+      "subtitle": "Reorder the exact sequence shown on the homepage and /projects."
+    },
+    "settingsSection": {
+      "accountTitle": "Administrator account",
+      "accountDesc": "Session protected by Neon Auth (public sign-up disabled).",
+      "roleLabel": "Role",
+      "roleAdmin": "Administrator",
+      "sourceTitle": "Sync & Backend",
+      "sourceDesc": "Repositories are fetched from GitHub and visibility rules are stored in Neon Postgres.",
+      "githubUser": "GitHub username",
+      "database": "Database",
+      "authMode": "Authentication"
+    },
+    "stats": {
+      "total": "GitHub Repos",
+      "visible": "Published",
+      "hidden": "Hidden",
+      "languages": "Languages"
+    },
+    "filters": {
+      "all": "All",
+      "visible": "Published (Public)",
+      "hidden": "Hidden",
+      "archivedOrFork": "Forks / Archived"
+    },
+    "editor": {
+      "titleLabel": "Custom title",
+      "demoUrlLabel": "Live demo URL",
+      "categoryLabel": "Category",
+      "statusLabel": "Status",
+      "imageUrlLabel": "Cover image URL",
+      "descriptionLabel": "Displayed description",
+      "descriptionPlaceholder": "Describe the project as it should appear on the portfolio…",
+      "visibleCheckbox": "Display this project on the public site",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "reset": "Reset"
+    },
+    "messages": {
+      "shownOnSite": "\"{{name}}\" is now visible on the public site.",
+      "hiddenFromSite": "\"{{name}}\" is now hidden from the public site.",
+      "updated": "Saved changes for \"{{name}}\".",
+      "reset": "Configuration reset for \"{{name}}\".",
+      "saveError": "Failed to save changes.",
+      "githubError": "Unable to fetch GitHub repositories right now.",
+      "apiError": "Unable to load project configuration from Neon."
+    },
+    "auth": {
+      "title": "Admin Sign In",
+      "subtitle": "Sign in with your administrator credentials to access the dashboard.",
+      "emailLabel": "Email address",
+      "passwordLabel": "Password",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "signInButton": "Sign in to dashboard",
+      "submitting": "Signing in…",
+      "invalidCredentials": "Invalid email or password.",
+      "genericError": "An authentication error occurred."
+    }
   }
 }

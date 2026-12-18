@@ -13,6 +13,7 @@
     "certifications": "Certifications",
     "github": "GitHub",
     "contact": "Contact",
+    "dashboard": "Dashboard",
     "downloadCv": "Télécharger mon CV",
     "skipToContent": "Aller au contenu principal"
   },
@@ -187,5 +188,108 @@
   },
   "common": {
     "loading": "Chargement…"
+  },
+  "dashboard": {
+    "badge": "Admin Studio",
+    "title": "Dashboard des dépôts GitHub",
+    "subtitle": "Contrôlez les dépôts synchronisés depuis GitHub avant leur publication sur le portfolio.",
+    "refresh": "Actualiser GitHub",
+    "previewPublic": "Voir le site public",
+    "viewProjectsPage": "Page Projets",
+    "signOut": "Déconnexion",
+    "backToSite": "Retour au site public",
+    "searchPlaceholder": "Rechercher un dépôt par nom, langage ou description…",
+    "allLanguages": "Tous les langages",
+    "statusVisible": "Affiché",
+    "statusHidden": "Masqué",
+    "togglePublic": "Affiché en public",
+    "toggleHidden": "Masqué",
+    "showRepo": "Afficher {{name}} sur le site public",
+    "hideRepo": "Masquer {{name}} du site public",
+    "edit": "Personnaliser",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "empty": "Aucun dépôt ne correspond à votre recherche.",
+    "emptyPublished": "Aucun dépôt n'est actuellement affiché sur le site public. Activez-en un depuis l'onglet Dépôts GitHub.",
+    "forbiddenTitle": "Accès non autorisé",
+    "forbiddenText": "Le compte {{email}} n'est pas autorisé à modifier les projets du portfolio. Connectez-vous avec votre compte administrateur.",
+    "notConfiguredTitle": "Neon Auth / API non configurés",
+    "notConfiguredText": "Veuillez configurer VITE_NEON_AUTH_URL et VITE_API_URL dans .env.local puis redémarrer l'application.",
+    "nav": {
+      "overview": "Vue d'ensemble",
+      "repos": "Dépôts GitHub",
+      "published": "Site public & Ordre",
+      "settings": "Compte & Config"
+    },
+    "overview": {
+      "recentPublished": "Projets actuellement visibles sur le site",
+      "recentPublishedDesc": "Voici les dépôts que vos visiteurs voient en ce moment sur la page d'accueil et /projects.",
+      "manageAll": "Gérer tous les dépôts",
+      "languageBreakdown": "Répartition par langage",
+      "quickTipsTitle": "Workflow de publication",
+      "quickTipsDesc": "1. Vos dépôts publics GitHub sont récupérés automatiquement. 2. Activez ou masquez chaque dépôt. 3. Personnalisez le titre, la description, la catégorie et l'ordre d'affichage."
+    },
+    "publishedSection": {
+      "title": "Ordre d'affichage sur le site public",
+      "subtitle": "Réorganisez l'ordre exact dans lequel ces projets apparaissent sur l'accueil et sur /projects."
+    },
+    "settingsSection": {
+      "accountTitle": "Compte administrateur",
+      "accountDesc": "Session protégée par Neon Auth (inscription publique désactivée).",
+      "roleLabel": "Rôle",
+      "roleAdmin": "Administrateur",
+      "sourceTitle": "Synchronisation & Backend",
+      "sourceDesc": "Vos dépôts proviennent de GitHub et vos choix de publication sont stockés dans Neon Postgres.",
+      "githubUser": "Profil GitHub source",
+      "database": "Base de données",
+      "authMode": "Authentification"
+    },
+    "stats": {
+      "total": "Dépôts GitHub",
+      "visible": "Affichés en public",
+      "hidden": "Masqués",
+      "languages": "Langages"
+    },
+    "filters": {
+      "all": "Tous",
+      "visible": "Affichés (Public)",
+      "hidden": "Masqués",
+      "archivedOrFork": "Forks / Archivés"
+    },
+    "editor": {
+      "titleLabel": "Titre personnalisé",
+      "demoUrlLabel": "URL de démo live",
+      "categoryLabel": "Catégorie",
+      "statusLabel": "Statut",
+      "imageUrlLabel": "URL de l'image de couverture",
+      "descriptionLabel": "Description affichée",
+      "descriptionPlaceholder": "Décrivez le projet tel qu'il apparaîtra sur le portfolio…",
+      "visibleCheckbox": "Afficher ce projet sur le site public",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "cancel": "Annuler",
+      "reset": "Réinitialiser"
+    },
+    "messages": {
+      "shownOnSite": "« {{name}} » est maintenant affiché sur le site public.",
+      "hiddenFromSite": "« {{name}} » est maintenant masqué du site public.",
+      "updated": "Modifications enregistrées pour « {{name}} ».",
+      "reset": "Configuration réinitialisée pour « {{name}} ».",
+      "saveError": "Impossible d'enregistrer la modification.",
+      "githubError": "Impossible de récupérer les dépôts GitHub pour le moment.",
+      "apiError": "Impossible de charger la configuration depuis Neon."
+    },
+    "auth": {
+      "title": "Connexion Administrateur",
+      "subtitle": "Connectez-vous avec vos identifiants pour accéder au dashboard.",
+      "emailLabel": "Adresse e-mail",
+      "passwordLabel": "Mot de passe",
+      "showPassword": "Afficher le mot de passe",
+      "hidePassword": "Masquer le mot de passe",
+      "signInButton": "Se connecter au dashboard",
+      "submitting": "Connexion en cours…",
+      "invalidCredentials": "E-mail ou mot de passe incorrect.",
+      "genericError": "Une erreur d'authentification est survenue."
+    }
   }
 }

@@ -35,13 +35,21 @@ async function githubFetch<T>(path: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-/** Fetches the public repositories for a given username, most recently updated first. */
-export async function fetchGithubRepos(username: string): Promise<GithubRepo[]> {
+/** Fetches public repositories for a given username, most recently updated first. */
+export async function fetchGithubRepos(
+  username: string,
+  options: { includeForks?: boolean; includeArchived?: boolean } = {},
+): Promise<GithubRepo[]> {
+  const { includeForks = false, includeArchived = false } = options;
   const repos = await githubFetch<GithubRepo[]>(
     `/users/${username}/repos?sort=updated&per_page=100&type=owner`,
   );
-  // Only return non-fork, non-archived, non-private repositories (public repos)
-  return repos.filter((r) => !r.fork && !r.archived && !r.private);
+  return repos.filter(
+    (r) =>
+      !r.private &&
+      (includeForks || !r.fork) &&
+      (includeArchived || !r.archived),
+  );
 }
 
 /** Fetches public profile info + computes the top languages used across repos. */

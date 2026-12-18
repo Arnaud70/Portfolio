@@ -4,22 +4,21 @@ import { SEO } from '@/components/common/SEO';
 import { AnimatedSection } from '@/components/common/AnimatedSection';
 import { ProjectCard } from '@/components/sections/ProjectCard';
 import { cn } from '@/lib/utils';
-import { useGithubRepos } from '@/hooks/useGithub';
-import { mapRepoToProject } from '@/lib/mapRepoToProject';
-import { fallbackProjects } from '@/data/profile';
+import { usePublishedProjects } from '@/hooks/useProjects';
 import type { ProjectCategory } from '@/types';
 
 const CATEGORIES: Array<ProjectCategory | 'all'> = ['all', 'web', 'mobile', 'desktop', 'design'];
 
 export default function ProjectsPage() {
   const { t } = useTranslation();
-  const { data: repos, isLoading, isError } = useGithubRepos();
+  const { projects: allProjects, isLoading, isError } = usePublishedProjects();
   const [activeFilter, setActiveFilter] = useState<ProjectCategory | 'all'>('all');
 
   const projects = useMemo(() => {
-    const list = repos?.length ? repos.map(mapRepoToProject) : fallbackProjects;
-    return activeFilter === 'all' ? list : list.filter((p) => p.category === activeFilter);
-  }, [repos, activeFilter]);
+    return activeFilter === 'all'
+      ? allProjects
+      : allProjects.filter((p) => p.category === activeFilter);
+  }, [allProjects, activeFilter]);
 
   return (
     <>

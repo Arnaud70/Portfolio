@@ -8,6 +8,7 @@ import { Layout } from '@/components/layout/Layout';
 const Home = lazy(() => import('@/pages/Home'));
 const ProjectsPage = lazy(() => import('@/pages/Projects'));
 const ProjectDetailPage = lazy(() => import('@/pages/ProjectDetail'));
+const DashboardPage = lazy(() => import('@/pages/Dashboard'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
 
 const queryClient = new QueryClient({
@@ -35,6 +36,7 @@ export default function App() {
           <BrowserRouter>
             <Suspense fallback={<PageFallback />}>
               <Routes>
+                <Route path="dashboard" element={<DashboardPage />} />
                 <Route element={<Layout />}>
                   <Route index element={<Home />} />
                   <Route path="projects" element={<ProjectsPage />} />

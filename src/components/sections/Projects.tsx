@@ -4,23 +4,11 @@ import { AnimatedSection } from '@/components/common/AnimatedSection';
 import { SectionHeading } from '@/components/common/SectionHeading';
 import { ProjectCard } from '@/components/sections/ProjectCard';
 import { buttonVariants } from '@/components/ui/button';
-import { useGithubRepos } from '@/hooks/useGithub';
-import { mapRepoToProject } from '@/lib/mapRepoToProject';
-import { fallbackProjects } from '@/data/profile';
-
-const MAX_FEATURED = 6;
+import { usePublishedProjects } from '@/hooks/useProjects';
 
 export function Projects() {
   const { t } = useTranslation();
-  const { data: repos, isLoading, isError } = useGithubRepos();
-
-  const projects = repos?.length
-    ? repos
-        .slice()
-        .sort((a, b) => b.stargazers_count - a.stargazers_count)
-        .slice(0, MAX_FEATURED)
-        .map(mapRepoToProject)
-    : fallbackProjects;
+  const { projects, isLoading, isError } = usePublishedProjects();
 
   return (
     <section id="projects" className="bg-surface/30 py-24 sm:py-32">
@@ -32,6 +20,9 @@ export function Projects() {
         )}
         {isError && !isLoading && (
           <p className="text-center text-sm text-text-muted">{t('projects.error')}</p>
+        )}
+        {!isLoading && !isError && projects.length === 0 && (
+          <p className="text-center text-sm text-text-muted">{t('projects.empty')}</p>
         )}
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
