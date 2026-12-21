@@ -219,6 +219,8 @@
       "overview": "Overview",
       "repos": "GitHub Repos",
       "published": "Public Site & Order",
+      "content": "Site Content (CMS)",
+      "media": "Media Library",
       "settings": "Account & Settings"
     },
     "overview": {
@@ -228,6 +230,19 @@
       "languageBreakdown": "Language breakdown",
       "quickTipsTitle": "Publishing workflow",
       "quickTipsDesc": "1. Public GitHub repos are fetched automatically. 2. Toggle visibility ON or OFF per repository. 3. Customize title, description, category, and display order."
+    },
+    "charts": {
+      "activityTitle": "GitHub Activity (Last 8 Months)",
+      "activityDesc": "Number of repositories updated per month on GitHub.",
+      "visibilityTitle": "Publication Rate & Statuses",
+      "visibilityDesc": "Breakdown across published, hidden active, and fork/archived repositories.",
+      "published": "Published",
+      "hiddenActive": "Hidden (active)",
+      "forksArchived": "Forks / Archived",
+      "categoriesTitle": "Projects by Category",
+      "categoriesDesc": "Comparison between total repositories and those published on the site.",
+      "totalLabel": "Total",
+      "languagesDesc": "Share of each primary language across your GitHub repositories."
     },
     "publishedSection": {
       "title": "Public display order",

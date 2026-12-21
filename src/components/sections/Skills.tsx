@@ -1,19 +1,25 @@
 import { useTranslation } from 'react-i18next';
 import { AnimatedSection } from '@/components/common/AnimatedSection';
 import { SectionHeading } from '@/components/common/SectionHeading';
-import { skillCategories } from '@/data/profile';
+import { useSiteContent } from '@/hooks/useSiteContent';
+import { pickLocalized } from '@/lib/defaultSiteContent';
 import { getIcon } from '@/lib/icons';
 
 export function Skills() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { content } = useSiteContent();
 
   return (
     <section id="skills" className="bg-surface/30 py-24 sm:py-32">
       <div className="section-container">
-        <SectionHeading eyebrow={t('nav.skills')} title={t('skills.title')} subtitle={t('skills.subtitle')} />
+        <SectionHeading
+          eyebrow={t('nav.skills')}
+          title={pickLocalized(content.skills.title, i18n.language)}
+          subtitle={pickLocalized(content.skills.subtitle, i18n.language)}
+        />
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {skillCategories.map((category, idx) => {
+          {content.skills.categories.map((category, idx) => {
             const CategoryIcon = getIcon(category.icon);
             return (
               <AnimatedSection
@@ -24,7 +30,9 @@ export function Skills() {
                 <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
                   <CategoryIcon className="h-6 w-6" aria-hidden="true" />
                 </div>
-                <h3 className="mb-4 font-display text-lg font-semibold">{t(category.titleKey)}</h3>
+                <h3 className="mb-4 font-display text-lg font-semibold">
+                  {pickLocalized(category.title, i18n.language)}
+                </h3>
                 <ul className="flex flex-wrap gap-2">
                   {category.skills.map((skill) => {
                     const SkillIcon = getIcon(skill.icon);

@@ -2,22 +2,21 @@ import { useTranslation } from 'react-i18next';
 import { AnimatedSection } from '@/components/common/AnimatedSection';
 import { SectionHeading } from '@/components/common/SectionHeading';
 import { Badge } from '@/components/ui/badge';
-import { getExperienceItems } from '@/data/experience';
+import { useSiteContent } from '@/hooks/useSiteContent';
+import { pickLocalized } from '@/lib/defaultSiteContent';
 import { getIcon } from '@/lib/icons';
-import type { Locale } from '@/types';
 
 export function Experience() {
   const { t, i18n } = useTranslation();
-  const locale = (i18n.language.split('-')[0] as Locale) || 'fr';
-  const experienceItems = getExperienceItems(locale);
+  const { content } = useSiteContent();
 
   return (
     <section id="experience" className="py-24 sm:py-32">
       <div className="section-container">
         <SectionHeading
           eyebrow={t('nav.experience')}
-          title={t('experience.title')}
-          subtitle={t('experience.subtitle')}
+          title={pickLocalized(content.experience.title, i18n.language)}
+          subtitle={pickLocalized(content.experience.subtitle, i18n.language)}
         />
 
         <div className="relative mx-auto max-w-3xl">
@@ -27,7 +26,7 @@ export function Experience() {
           />
 
           <ol className="space-y-10">
-            {experienceItems.map((item, idx) => {
+            {content.experience.items.map((item, idx) => {
               const TypeIcon = getIcon(item.type);
               const isEven = idx % 2 === 0;
               return (
@@ -47,12 +46,20 @@ export function Experience() {
                   <div className="w-full rounded-2xl border border-border bg-surface p-5 shadow-card">
                     <div className="mb-2 flex flex-wrap items-center gap-2">
                       <Badge variant="default">{t(`experience.types.${item.type}`)}</Badge>
-                      <span className="text-xs text-text-muted">{item.periodKey}</span>
+                      <span className="text-xs text-text-muted">
+                        {pickLocalized(item.period, i18n.language)}
+                      </span>
                     </div>
-                    <h3 className="font-display text-base font-semibold">{item.titleKey}</h3>
-                    <p className="mt-0.5 text-sm font-medium text-primary">{item.organizationKey}</p>
-                    <p className="mt-2 text-sm text-text-muted">{item.descriptionKey}</p>
-                    {item.tags && (
+                    <h3 className="font-display text-base font-semibold">
+                      {pickLocalized(item.title, i18n.language)}
+                    </h3>
+                    <p className="mt-0.5 text-sm font-medium text-primary">
+                      {pickLocalized(item.organization, i18n.language)}
+                    </p>
+                    <p className="mt-2 text-sm text-text-muted">
+                      {pickLocalized(item.description, i18n.language)}
+                    </p>
+                    {item.tags && item.tags.length > 0 && (
                       <div className="mt-3 flex flex-wrap gap-1.5">
                         {item.tags.map((tag) => (
                           <Badge key={tag} variant="outline">

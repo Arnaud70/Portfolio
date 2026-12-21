@@ -16,6 +16,12 @@ CREATE TABLE IF NOT EXISTS portfolio_projects (
 CREATE INDEX IF NOT EXISTS idx_portfolio_projects_visible_order
   ON portfolio_projects (visible, display_order ASC, updated_at DESC);
 
+CREATE TABLE IF NOT EXISTS portfolio_settings (
+  id TEXT PRIMARY KEY DEFAULT 'default',
+  content JSONB NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 INSERT INTO portfolio_projects (
   repo_name,
   visible,

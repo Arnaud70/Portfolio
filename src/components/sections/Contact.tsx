@@ -6,8 +6,9 @@ import { SectionHeading } from '@/components/common/SectionHeading';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { useSiteContent } from '@/hooks/useSiteContent';
+import { pickLocalized } from '@/lib/defaultSiteContent';
 import { getIcon } from '@/lib/icons';
-import { profile } from '@/data/profile';
 import type { ContactFormErrors, ContactFormValues } from '@/types';
 
 const EMPTY_FORM: ContactFormValues = { name: '', email: '', subject: '', message: '' };
@@ -16,7 +17,8 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 type SubmitState = 'idle' | 'submitting' | 'success' | 'error';
 
 export function Contact() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { content } = useSiteContent();
   const [values, setValues] = useState<ContactFormValues>(EMPTY_FORM);
   const [errors, setErrors] = useState<ContactFormErrors>({});
   const [status, setStatus] = useState<SubmitState>('idle');
@@ -66,7 +68,7 @@ export function Contact() {
           from_email: values.email,
           subject: values.subject,
           message: values.message,
-          to_email: profile.email,
+          to_email: content.contactFooter.email,
         },
         { publicKey },
       );
@@ -86,26 +88,46 @@ export function Contact() {
   function copyEnvExample() {
     const txt = `VITE_EMAILJS_SERVICE_ID=service_5swz71c\nVITE_EMAILJS_TEMPLATE_ID=template_4nkitdm\nVITE_EMAILJS_PUBLIC_KEY=_AoD4g18c0It_6Ndr`;
     void navigator.clipboard?.writeText(txt);
-    // small visual feedback could be added
   }
+
+  const githubUsername = content.githubSection.username.trim() || 'Arnaud70';
 
   return (
     <section id="contact" className="bg-surface/30 py-24 sm:py-32">
       <div className="section-container">
-        <SectionHeading eyebrow={t('nav.contact')} title={t('contact.title')} subtitle={t('contact.subtitle')} />
+        <SectionHeading
+          eyebrow={t('nav.contact')}
+          title={pickLocalized(content.contactFooter.title, i18n.language)}
+          subtitle={pickLocalized(content.contactFooter.subtitle, i18n.language)}
+        />
 
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[0.85fr_1.15fr]">
           <AnimatedSection direction="right" className="space-y-4">
             <h3 className="font-display text-lg font-semibold">{t('contact.info.title')}</h3>
             {[
-              { icon: MailIcon, label: t('contact.info.email'), value: profile.email, href: `mailto:${profile.email}` },
-              { icon: PhoneIcon, label: t('contact.info.whatsapp'), value: profile.phone, href: profile.whatsapp },
-              { icon: LinkedinIcon, label: t('contact.info.linkedin'), value: 'LinkedIn ↗', href: profile.linkedinUrl },
+              {
+                icon: MailIcon,
+                label: t('contact.info.email'),
+                value: content.contactFooter.email,
+                href: `mailto:${content.contactFooter.email}`,
+              },
+              {
+                icon: PhoneIcon,
+                label: t('contact.info.whatsapp'),
+                value: content.contactFooter.phone,
+                href: content.contactFooter.whatsapp,
+              },
+              {
+                icon: LinkedinIcon,
+                label: t('contact.info.linkedin'),
+                value: 'LinkedIn ↗',
+                href: content.contactFooter.linkedinUrl,
+              },
               {
                 icon: GithubIcon,
                 label: t('contact.info.github'),
-                value: `github.com/${profile.githubUsername}`,
-                href: `https://github.com/${profile.githubUsername}`,
+                value: `github.com/${githubUsername}`,
+                href: `https://github.com/${githubUsername}`,
               },
             ].map((item) => (
               <a

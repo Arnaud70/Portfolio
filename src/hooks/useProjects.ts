@@ -12,16 +12,16 @@ import {
   type UpsertProjectPayload,
 } from '@/lib/projectsApi';
 import { mapGithubReposToProjects, mergePublishedProjects } from '@/lib/mapRepoToProject';
-import { fallbackProjects, profile } from '@/data/profile';
+import { fallbackProjects } from '@/data/profile';
 import { useGithubRepos } from '@/hooks/useGithub';
+import { useSiteContent } from '@/hooks/useSiteContent';
 
-const GITHUB_USERNAME = import.meta.env.VITE_GITHUB_USERNAME || profile.githubUsername || 'Arnaud70';
 const ONE_HOUR = 1000 * 60 * 60;
 
 export const PROJECT_QUERY_KEYS = {
   publishedConfigs: ['portfolio', 'published-configs'] as const,
   adminConfigs: ['portfolio', 'admin-configs'] as const,
-  dashboardRepos: ['github', 'dashboard-repos', GITHUB_USERNAME] as const,
+  dashboardRepos: (username: string) => ['github', 'dashboard-repos', username] as const,
 };
 
 /** Public projects: merges visible Neon Postgres configurations with live GitHub metadata. */
@@ -62,9 +62,12 @@ export function usePublishedProjects() {
 
 /** Fetches all owner GitHub repositories (including forks/archived) for curation in the dashboard. */
 export function useDashboardGithubRepos() {
+  const { content } = useSiteContent();
+  const username = content.githubSection.username.trim() || 'Arnaud70';
+
   return useQuery({
-    queryKey: PROJECT_QUERY_KEYS.dashboardRepos,
-    queryFn: () => fetchGithubRepos(GITHUB_USERNAME, { includeForks: true, includeArchived: true }),
+    queryKey: PROJECT_QUERY_KEYS.dashboardRepos(username),
+    queryFn: () => fetchGithubRepos(username, { includeForks: true, includeArchived: true }),
     staleTime: ONE_HOUR,
     retry: 1,
   });

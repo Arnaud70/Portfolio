@@ -5,13 +5,16 @@ import { AnimatedSection } from '@/components/common/AnimatedSection';
 import { ProjectCard } from '@/components/sections/ProjectCard';
 import { cn } from '@/lib/utils';
 import { usePublishedProjects } from '@/hooks/useProjects';
+import { useSiteContent } from '@/hooks/useSiteContent';
+import { pickLocalized } from '@/lib/defaultSiteContent';
 import type { ProjectCategory } from '@/types';
 
 const CATEGORIES: Array<ProjectCategory | 'all'> = ['all', 'web', 'mobile', 'desktop', 'design'];
 
 export default function ProjectsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { projects: allProjects, isLoading, isError } = usePublishedProjects();
+  const { content } = useSiteContent();
   const [activeFilter, setActiveFilter] = useState<ProjectCategory | 'all'>('all');
 
   const projects = useMemo(() => {
@@ -20,16 +23,19 @@ export default function ProjectsPage() {
       : allProjects.filter((p) => p.category === activeFilter);
   }, [allProjects, activeFilter]);
 
+  const pageTitle = pickLocalized(content.projectsSection.title, i18n.language);
+  const pageSubtitle = pickLocalized(content.projectsSection.subtitle, i18n.language);
+
   return (
     <>
-      <SEO title={t('projects.title')} path="/projects" />
+      <SEO title={pageTitle} path="/projects" />
       <section className="py-20 sm:py-28">
         <div className="section-container">
           <AnimatedSection className="mb-10 text-center">
             <h1 className="font-display text-4xl font-extrabold sm:text-5xl">
-              <span className="text-gradient">{t('projects.title')}</span>
+              <span className="text-gradient">{pageTitle}</span>
             </h1>
-            <p className="mx-auto mt-3 max-w-2xl text-text-muted">{t('projects.subtitle')}</p>
+            <p className="mx-auto mt-3 max-w-2xl text-text-muted">{pageSubtitle}</p>
           </AnimatedSection>
 
           <div className="mb-10 flex flex-wrap items-center justify-center gap-2">

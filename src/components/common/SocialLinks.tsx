@@ -1,4 +1,4 @@
-import { socialLinks } from '@/data/profile';
+import { useSiteContent } from '@/hooks/useSiteContent';
 import { getIcon } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
@@ -8,9 +8,11 @@ interface SocialLinksProps {
 }
 
 export function SocialLinks({ className, iconClassName }: SocialLinksProps) {
+  const { content } = useSiteContent();
+
   return (
     <div className={cn('flex items-center gap-3', className)}>
-      {socialLinks.map((link) => {
+      {content.contactFooter.socialLinks.map((link) => {
         const Icon = getIcon(link.icon);
         return (
           <a

@@ -5,8 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
+import { useSiteContent } from '@/hooks/useSiteContent';
+import { pickLocalized } from '@/lib/defaultSiteContent';
 import { getIcon } from '@/lib/icons';
-import { profile } from '@/data/profile';
 import { cn } from '@/lib/utils';
 
 const NAV_ITEMS = [
@@ -18,7 +19,8 @@ const NAV_ITEMS = [
 ] as const;
 
 export function Navbar() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { content } = useSiteContent();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
@@ -51,6 +53,8 @@ export function Navbar() {
     }
   }
 
+  const cvLabel = pickLocalized(content.hero.ctaCv, i18n.language) || t('nav.downloadCv');
+
   return (
     <header
       className={cn(
@@ -61,10 +65,22 @@ export function Navbar() {
       <nav className="section-container flex items-center justify-between" aria-label="Navigation principale">
         <Link
           to="/"
-          className="font-display text-lg font-bold tracking-tight text-text"
+          className="flex shrink-0 items-center gap-3 font-display text-lg font-bold tracking-tight text-text"
           onClick={() => setMobileOpen(false)}
         >
-          <span className="text-gradient">ARNAUD</span> A.
+          {content.brand.showLogoInNav && content.brand.logoUrl && (
+            <img
+              src={content.brand.logoUrl}
+              alt={`${content.brand.brandPrefix} ${content.brand.brandSuffix}`.trim() || 'Logo'}
+              className="h-9 w-auto max-w-[160px] rounded-lg object-contain sm:h-10"
+            />
+          )}
+          {(content.brand.brandPrefix || content.brand.brandSuffix) && (
+            <span>
+              <span className="text-gradient">{content.brand.brandPrefix}</span>{' '}
+              {content.brand.brandSuffix}
+            </span>
+          )}
         </Link>
 
         <ul className="hidden items-center gap-1 lg:flex">
@@ -84,9 +100,9 @@ export function Navbar() {
         <div className="hidden items-center gap-3 lg:flex">
           <LanguageSwitcher />
           <ThemeToggle />
-          <Button size="sm" variant="primary" onClick={() => window.open(profile.cvUrl, '_blank')}>
+          <Button size="sm" variant="primary" onClick={() => window.open(content.hero.cvUrl, '_blank')}>
             <DownloadIcon className="h-3.5 w-3.5" aria-hidden="true" />
-            {t('nav.downloadCv')}
+            {cvLabel}
           </Button>
         </div>
 
@@ -127,9 +143,9 @@ export function Navbar() {
               ))}
               <li className="mt-2 flex items-center justify-between px-4">
                 <LanguageSwitcher />
-                <Button size="sm" onClick={() => window.open(profile.cvUrl, '_blank')}>
+                <Button size="sm" onClick={() => window.open(content.hero.cvUrl, '_blank')}>
                   <DownloadIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t('nav.downloadCv')}
+                  {cvLabel}
                 </Button>
               </li>
             </ul>

@@ -3,8 +3,9 @@ import { AnimatedSection } from '@/components/common/AnimatedSection';
 import { SectionHeading } from '@/components/common/SectionHeading';
 import { buttonVariants } from '@/components/ui/button';
 import { useGithubStats } from '@/hooks/useGithub';
+import { useSiteContent } from '@/hooks/useSiteContent';
+import { pickLocalized } from '@/lib/defaultSiteContent';
 import { getIcon } from '@/lib/icons';
-import { profile } from '@/data/profile';
 
 const LANGUAGE_COLORS: Record<string, string> = {
   JavaScript: '#f7df1e',
@@ -18,10 +19,12 @@ const LANGUAGE_COLORS: Record<string, string> = {
 };
 
 export function GithubStats() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { content } = useSiteContent();
   const { data, isLoading, isError } = useGithubStats();
   const GithubIcon = getIcon('github');
   const ExternalIcon = getIcon('externalLink');
+  const username = content.githubSection.username.trim() || 'Arnaud70';
 
   const stats = [
     { key: 'repos', value: data?.publicRepos },
@@ -32,7 +35,11 @@ export function GithubStats() {
   return (
     <section id="github" className="py-24 sm:py-32">
       <div className="section-container">
-        <SectionHeading eyebrow={t('nav.github')} title={t('github.title')} subtitle={t('github.subtitle')} />
+        <SectionHeading
+          eyebrow={t('nav.github')}
+          title={pickLocalized(content.githubSection.title, i18n.language)}
+          subtitle={pickLocalized(content.githubSection.subtitle, i18n.language)}
+        />
 
         {isLoading && <p className="text-center text-sm text-text-muted">{t('github.loading')}</p>}
         {isError && <p className="text-center text-sm text-text-muted">{t('github.error')}</p>}
@@ -84,7 +91,7 @@ export function GithubStats() {
 
         <AnimatedSection className="mt-10 flex justify-center">
           <a
-            href={`https://github.com/${profile.githubUsername}`}
+            href={`https://github.com/${username}`}
             target="_blank"
             rel="noopener noreferrer"
             className={buttonVariants({ variant: 'outline', size: 'md' })}

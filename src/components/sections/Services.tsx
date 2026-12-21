@@ -2,19 +2,25 @@ import { useTranslation } from 'react-i18next';
 import { AnimatedSection } from '@/components/common/AnimatedSection';
 import { SectionHeading } from '@/components/common/SectionHeading';
 import { buttonVariants } from '@/components/ui/button';
-import { serviceItems } from '@/data/profile';
+import { useSiteContent } from '@/hooks/useSiteContent';
+import { pickLocalized } from '@/lib/defaultSiteContent';
 import { getIcon } from '@/lib/icons';
 
 export function Services() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { content } = useSiteContent();
 
   return (
     <section id="services" className="py-24 sm:py-32">
       <div className="section-container">
-        <SectionHeading eyebrow={t('nav.services')} title={t('services.title')} subtitle={t('services.subtitle')} />
+        <SectionHeading
+          eyebrow={t('nav.services')}
+          title={pickLocalized(content.services.title, i18n.language)}
+          subtitle={pickLocalized(content.services.subtitle, i18n.language)}
+        />
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {serviceItems.map((service, idx) => {
+          {content.services.items.map((service, idx) => {
             const Icon = getIcon(service.icon);
             return (
               <AnimatedSection
@@ -29,8 +35,12 @@ export function Services() {
                 <div className="relative mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <Icon className="h-6 w-6" aria-hidden="true" />
                 </div>
-                <h3 className="relative font-display text-base font-semibold">{t(service.titleKey)}</h3>
-                <p className="relative mt-2 text-sm text-text-muted">{t(service.descriptionKey)}</p>
+                <h3 className="relative font-display text-base font-semibold">
+                  {pickLocalized(service.title, i18n.language)}
+                </h3>
+                <p className="relative mt-2 text-sm text-text-muted">
+                  {pickLocalized(service.description, i18n.language)}
+                </p>
               </AnimatedSection>
             );
           })}
@@ -38,7 +48,7 @@ export function Services() {
 
         <AnimatedSection className="mt-14 flex justify-center">
           <a href="#contact" className={buttonVariants({ variant: 'primary', size: 'lg' })}>
-            {t('services.cta')}
+            {pickLocalized(content.services.cta, i18n.language)}
           </a>
         </AnimatedSection>
       </div>

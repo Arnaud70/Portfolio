@@ -5,15 +5,22 @@ import { SectionHeading } from '@/components/common/SectionHeading';
 import { ProjectCard } from '@/components/sections/ProjectCard';
 import { buttonVariants } from '@/components/ui/button';
 import { usePublishedProjects } from '@/hooks/useProjects';
+import { useSiteContent } from '@/hooks/useSiteContent';
+import { pickLocalized } from '@/lib/defaultSiteContent';
 
 export function Projects() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { projects, isLoading, isError } = usePublishedProjects();
+  const { content } = useSiteContent();
 
   return (
     <section id="projects" className="bg-surface/30 py-24 sm:py-32">
       <div className="section-container">
-        <SectionHeading eyebrow={t('nav.projects')} title={t('projects.title')} subtitle={t('projects.subtitle')} />
+        <SectionHeading
+          eyebrow={t('nav.projects')}
+          title={pickLocalized(content.projectsSection.title, i18n.language)}
+          subtitle={pickLocalized(content.projectsSection.subtitle, i18n.language)}
+        />
 
         {isLoading && (
           <p className="text-center text-sm text-text-muted">{t('projects.loading')}</p>

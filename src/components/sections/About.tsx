@@ -4,14 +4,8 @@ import { useInView } from 'framer-motion';
 import { AnimatedSection } from '@/components/common/AnimatedSection';
 import { SectionHeading } from '@/components/common/SectionHeading';
 import { Badge } from '@/components/ui/badge';
-import { softSkills, languages } from '@/data/profile';
-
-const STATS = [
-  { key: 'projects', value: 20, suffix: '+' },
-  { key: 'experience', value: 3, suffix: '+' },
-  { key: 'technologies', value: 15, suffix: '+' },
-  { key: 'satisfaction', value: 100, suffix: '%' },
-] as const;
+import { useSiteContent } from '@/hooks/useSiteContent';
+import { pickLocalized, pickLocalizedList } from '@/lib/defaultSiteContent';
 
 function Counter({ value, suffix }: { value: number; suffix: string }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -43,18 +37,26 @@ function Counter({ value, suffix }: { value: number; suffix: string }) {
 }
 
 export function About() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { content } = useSiteContent();
+
+  const paragraphs = pickLocalizedList(content.about.paragraphs, i18n.language);
+  const softSkills = pickLocalizedList(content.about.softSkills, i18n.language);
 
   return (
     <section id="about" className="py-24 sm:py-32">
       <div className="section-container">
-        <SectionHeading eyebrow={t('nav.about')} title={t('about.title')} subtitle={t('about.subtitle')} />
+        <SectionHeading
+          eyebrow={t('nav.about')}
+          title={pickLocalized(content.about.title, i18n.language)}
+          subtitle={pickLocalized(content.about.subtitle, i18n.language)}
+        />
 
         <div className="grid grid-cols-1 gap-16 lg:grid-cols-2 lg:gap-20">
           <AnimatedSection direction="right" className="space-y-5 text-text-muted">
-            <p>{t('about.paragraph1')}</p>
-            <p>{t('about.paragraph2')}</p>
-            <p>{t('about.paragraph3')}</p>
+            {paragraphs.map((paragraph, idx) => (
+              <p key={idx}>{paragraph}</p>
+            ))}
 
             <div className="flex flex-wrap gap-2 pt-2">
               {softSkills.map((skill) => (
@@ -65,7 +67,7 @@ export function About() {
             </div>
 
             <div className="grid grid-cols-1 gap-3 pt-4 sm:grid-cols-3">
-              {languages.map((lang) => (
+              {content.about.languages.map((lang) => (
                 <div key={lang.name}>
                   <div className="mb-1.5 flex items-center justify-between text-xs">
                     <span className="font-medium text-text">{lang.name}</span>
@@ -84,13 +86,13 @@ export function About() {
 
           <AnimatedSection direction="left" delay={0.1}>
             <div className="grid grid-cols-2 gap-6">
-              {STATS.map((stat) => (
+              {content.about.stats.map((stat) => (
                 <div
-                  key={stat.key}
+                  key={stat.id}
                   className="rounded-2xl border border-border bg-surface p-6 text-center shadow-card"
                 >
                   <Counter value={stat.value} suffix={stat.suffix} />
-                  <p className="mt-2 text-sm text-text-muted">{t(`about.stats.${stat.key}`)}</p>
+                  <p className="mt-2 text-sm text-text-muted">{pickLocalized(stat.label, i18n.language)}</p>
                 </div>
               ))}
             </div>

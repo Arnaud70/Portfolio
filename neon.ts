@@ -2,6 +2,11 @@ import { defineConfig } from "@neon/config/v1";
 
 export default defineConfig({
   auth: true,
+  buckets: {
+    media: {
+      access: "public_read",
+    },
+  },
   functions: {
     portfolio: {
       name: "Portfolio Projects API",

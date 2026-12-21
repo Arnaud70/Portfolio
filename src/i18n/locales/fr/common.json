@@ -219,6 +219,8 @@
       "overview": "Vue d'ensemble",
       "repos": "Dépôts GitHub",
       "published": "Site public & Ordre",
+      "content": "Contenu du site (CMS)",
+      "media": "Médiathèque",
       "settings": "Compte & Config"
     },
     "overview": {
@@ -228,6 +230,19 @@
       "languageBreakdown": "Répartition par langage",
       "quickTipsTitle": "Workflow de publication",
       "quickTipsDesc": "1. Vos dépôts publics GitHub sont récupérés automatiquement. 2. Activez ou masquez chaque dépôt. 3. Personnalisez le titre, la description, la catégorie et l'ordre d'affichage."
+    },
+    "charts": {
+      "activityTitle": "Activité GitHub (8 derniers mois)",
+      "activityDesc": "Nombre de dépôts mis à jour par mois selon GitHub.",
+      "visibilityTitle": "Taux de publication & Statuts",
+      "visibilityDesc": "Répartition entre dépôts affichés en public, masqués et forks/archivés.",
+      "published": "Publiés",
+      "hiddenActive": "Masqués (actifs)",
+      "forksArchived": "Forks / Archivés",
+      "categoriesTitle": "Projets par catégorie",
+      "categoriesDesc": "Comparaison entre le total des dépôts et ceux affichés sur le site.",
+      "totalLabel": "Total",
+      "languagesDesc": "Part de chaque langage sur l'ensemble de vos dépôts GitHub."
     },
     "publishedSection": {
       "title": "Ordre d'affichage sur le site public",

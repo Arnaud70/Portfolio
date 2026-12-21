@@ -3,24 +3,30 @@ import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { SocialLinks } from '@/components/common/SocialLinks';
-import { profile } from '@/data/profile';
+import { useSiteContent } from '@/hooks/useSiteContent';
+import { pickLocalized, pickLocalizedList } from '@/lib/defaultSiteContent';
 
 const ROLE_DISPLAY_MS = 2400;
 
 export function Hero() {
-  const { t } = useTranslation();
-  const roles = t('hero.roles', { returnObjects: true }) as string[];
+  const { i18n } = useTranslation();
+  const { content } = useSiteContent();
+  const roles = pickLocalizedList(content.hero.roles, i18n.language);
   const [roleIndex, setRoleIndex] = useState(0);
   const prefersReducedMotion = useReducedMotion();
   const [zoomOpen, setZoomOpen] = useState(false);
 
   useEffect(() => {
+    if (roles.length <= 1) return;
     const id = window.setInterval(
       () => setRoleIndex((i) => (i + 1) % roles.length),
       ROLE_DISPLAY_MS,
     );
     return () => window.clearInterval(id);
   }, [roles.length]);
+
+  const avatarSrc = content.hero.avatarUrl || '/images/avatar.jpg';
+  const hasLocalWebp = avatarSrc.startsWith('/') && avatarSrc.endsWith('.jpg');
 
   return (
     <section
@@ -46,7 +52,7 @@ export function Hero() {
             transition={{ duration: 0.5 }}
             className="text-lg font-medium text-text-muted"
           >
-            {t('hero.greeting')}
+            {pickLocalized(content.hero.greeting, i18n.language)}
           </motion.p>
 
           <motion.h1
@@ -55,20 +61,20 @@ export function Hero() {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="mt-2 font-display text-4xl font-extrabold leading-tight sm:text-5xl lg:text-6xl"
           >
-            <span className="text-gradient">{t('hero.name')}</span>
+            <span className="text-gradient">{content.hero.fullName}</span>
           </motion.h1>
 
           <div className="mt-4 h-10 sm:h-12">
             <AnimatePresence mode="wait">
               <motion.p
-                key={prefersReducedMotion ? 'static' : roleIndex}
+                key={prefersReducedMotion ? 'static' : roleIndex % Math.max(roles.length, 1)}
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.4 }}
                 className="font-display text-2xl font-semibold text-primary sm:text-3xl"
               >
-                {roles[roleIndex]}
+                {roles[roleIndex % Math.max(roles.length, 1)] ?? ''}
               </motion.p>
             </AnimatePresence>
           </div>
@@ -79,7 +85,7 @@ export function Hero() {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="mt-6 max-w-xl text-balance text-base text-text-muted sm:text-lg"
           >
-            {t('hero.description')}
+            {pickLocalized(content.hero.description, i18n.language)}
           </motion.p>
 
           <motion.div
@@ -92,10 +98,10 @@ export function Hero() {
               size="lg"
               onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })}
             >
-              {t('hero.ctaProjects')}
+              {pickLocalized(content.hero.ctaProjects, i18n.language)}
             </Button>
-            <Button size="lg" variant="secondary" onClick={() => window.open(profile.cvUrl, '_blank')}>
-              {t('hero.ctaCv')}
+            <Button size="lg" variant="secondary" onClick={() => window.open(content.hero.cvUrl, '_blank')}>
+              {pickLocalized(content.hero.ctaCv, i18n.language)}
             </Button>
           </motion.div>
 
@@ -121,7 +127,9 @@ export function Hero() {
           />
           <div className="h-full w-full overflow-hidden rounded-[2rem] border border-border bg-surface shadow-glow">
             <picture>
-              <source srcSet={`${profile.avatarUrl.replace(/\.jpg$/, '.webp')}`} type="image/webp" />
+              {hasLocalWebp && (
+                <source srcSet={avatarSrc.replace(/\.jpg$/, '.webp')} type="image/webp" />
+              )}
               <button
                 type="button"
                 onClick={() => setZoomOpen(true)}
@@ -129,8 +137,8 @@ export function Hero() {
                 className="h-full w-full"
               >
                 <img
-                  src={profile.avatarUrl}
-                  alt={profile.fullName}
+                  src={avatarSrc}
+                  alt={content.hero.fullName}
                   className="h-full w-full object-cover"
                   loading="eager"
                   fetchPriority="high"
@@ -151,8 +159,8 @@ export function Hero() {
           >
             <div className="relative max-h-[90vh] max-w-[90vw]">
               <img
-                src={profile.avatarUrl}
-                alt={profile.fullName}
+                src={avatarSrc}
+                alt={content.hero.fullName}
                 className="max-h-[90vh] max-w-[90vw] rounded-lg object-contain"
                 onClick={(e) => e.stopPropagation()}
               />

@@ -1,5 +1,5 @@
 import { getAuthToken } from '@/lib/auth';
-import type { ProjectCategory, ProjectStatus } from '@/types';
+import type { ProjectCategory, ProjectStatus, SiteContentConfig } from '@/types';
 
 export interface PortfolioProjectConfig {
   repo_name: string;
@@ -28,6 +28,22 @@ export interface UpsertProjectPayload {
   image_url?: string | null;
 }
 
+export type MediaFolder =
+  | 'projects'
+  | 'avatars'
+  | 'logos'
+  | 'certifications'
+  | 'cv'
+  | 'general';
+
+export interface UploadedMediaItem {
+  key: string;
+  url: string;
+  size: number;
+  contentType?: string;
+  lastModified?: string | null;
+}
+
 export class ApiError extends Error {
   status: number;
   constructor(status: number, message: string) {
@@ -51,7 +67,8 @@ export function isPortfolioApiConfigured(): boolean {
 async function apiFetch<T>(path: string, init: RequestInit = {}, requireAuth = false): Promise<T> {
   const baseUrl = getApiBaseUrl();
   const headers = new Headers(init.headers);
-  if (init.body && !headers.has('Content-Type')) {
+  const isFormData = typeof FormData !== 'undefined' && init.body instanceof FormData;
+  if (init.body && !isFormData && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
 
@@ -130,6 +147,63 @@ export async function reorderProjectConfigs(
 export async function deleteProjectConfig(repoName: string): Promise<void> {
   await apiFetch<{ deleted: string }>(
     `/admin/projects/${encodeURIComponent(repoName)}`,
+    { method: 'DELETE' },
+    true,
+  );
+}
+
+export async function fetchSiteContentConfig(): Promise<{
+  content: Partial<SiteContentConfig> | null;
+  updatedAt: string | null;
+}> {
+  return apiFetch<{ content: Partial<SiteContentConfig> | null; updatedAt: string | null }>(
+    '/site-content',
+  );
+}
+
+export async function saveSiteContentConfig(content: SiteContentConfig): Promise<{
+  content: SiteContentConfig;
+  updatedAt: string;
+}> {
+  return apiFetch<{ content: SiteContentConfig; updatedAt: string }>(
+    '/admin/site-content',
+    {
+      method: 'PUT',
+      body: JSON.stringify({ content }),
+    },
+    true,
+  );
+}
+
+export async function resetSiteContentConfig(): Promise<void> {
+  await apiFetch<{ reset: boolean }>('/admin/site-content', { method: 'DELETE' }, true);
+}
+
+export async function uploadMediaFile(
+  file: File,
+  folder: MediaFolder = 'general',
+): Promise<UploadedMediaItem> {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('folder', folder);
+  return apiFetch<UploadedMediaItem>(
+    '/admin/upload',
+    {
+      method: 'POST',
+      body: formData,
+    },
+    true,
+  );
+}
+
+export async function fetchMediaLibrary(): Promise<UploadedMediaItem[]> {
+  const data = await apiFetch<{ items: UploadedMediaItem[] }>('/admin/media', {}, true);
+  return data.items;
+}
+
+export async function deleteMediaItem(key: string): Promise<void> {
+  await apiFetch<{ deleted: string }>(
+    `/admin/media?key=${encodeURIComponent(key)}`,
     { method: 'DELETE' },
     true,
   );

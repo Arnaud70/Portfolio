@@ -16,8 +16,10 @@ import {
   FaEyeSlash,
   FaFolderOpen,
   FaGlobe,
+  FaImages,
   FaLayerGroup,
   FaLock,
+  FaPenNib,
   FaRedo,
   FaSearch,
   FaSignOutAlt,
@@ -27,6 +29,10 @@ import {
   FaUserShield,
 } from 'react-icons/fa';
 import { SEO } from '@/components/common/SEO';
+import { CmsEditorPanel } from '@/components/dashboard/CmsEditorPanel';
+import { ImageUploader } from '@/components/dashboard/ImageUploader';
+import { MediaLibraryPanel } from '@/components/dashboard/MediaLibraryPanel';
+import { OverviewCharts } from '@/components/dashboard/OverviewCharts';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { Badge } from '@/components/ui/badge';
@@ -52,13 +58,14 @@ import {
   useResetProjectMutation,
   useUpsertProjectMutation,
 } from '@/hooks/useProjects';
+import { CMS_QUERY_KEYS, useSiteContent } from '@/hooks/useSiteContent';
 import { getIcon } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 import type { ProjectCategory, ProjectStatus } from '@/types';
 
 type NonNullAuthClient = NonNullable<typeof authClient>;
 type DashboardFilter = 'all' | 'visible' | 'hidden' | 'archivedOrFork';
-type SidebarTab = 'overview' | 'repos' | 'published' | 'settings';
+type SidebarTab = 'overview' | 'repos' | 'published' | 'content' | 'media' | 'settings';
 
 interface MergedRepoRow {
   repoName: string;
@@ -315,16 +322,14 @@ function RepoEditorForm({
         </div>
       </div>
 
-      <div>
-        <label className="mb-1.5 block text-xs font-medium text-text-muted">
-          {t('dashboard.editor.imageUrlLabel')}
-        </label>
-        <Input
-          value={imageUrl}
-          onChange={(e) => setImageUrl(e.target.value)}
-          placeholder={`/images/projects/${row.repoName}.jpg`}
-        />
-      </div>
+      <ImageUploader
+        label={t('dashboard.editor.imageUrlLabel')}
+        value={imageUrl}
+        onChange={setImageUrl}
+        folder="projects"
+        placeholder={`/images/projects/${row.repoName}.jpg`}
+        helperText="Téléversez une capture ou une image de couverture depuis votre appareil."
+      />
 
       <div>
         <label className="mb-1.5 block text-xs font-medium text-text-muted">
@@ -388,6 +393,7 @@ function DashboardWorkspace({
   userEmail: string;
 }) {
   const { t } = useTranslation();
+  const { content } = useSiteContent();
   const queryClient = useQueryClient();
   const GithubIcon = getIcon('github');
   const ExternalIcon = getIcon('externalLink');
@@ -585,8 +591,13 @@ function DashboardWorkspace({
   }
 
   function refreshAll() {
-    void queryClient.invalidateQueries({ queryKey: PROJECT_QUERY_KEYS.dashboardRepos });
+    const githubUsername = content.githubSection.username.trim() || 'Arnaud70';
+    void queryClient.invalidateQueries({
+      queryKey: PROJECT_QUERY_KEYS.dashboardRepos(githubUsername),
+    });
     void queryClient.invalidateQueries({ queryKey: PROJECT_QUERY_KEYS.adminConfigs });
+    void queryClient.invalidateQueries({ queryKey: CMS_QUERY_KEYS.siteContent });
+    void queryClient.invalidateQueries({ queryKey: CMS_QUERY_KEYS.mediaLibrary });
   }
 
   if (adminQuery.error instanceof ApiError && adminQuery.error.status === 403) {
@@ -620,6 +631,8 @@ function DashboardWorkspace({
     { id: 'overview', label: t('dashboard.nav.overview'), icon: FaChartPie },
     { id: 'repos', label: t('dashboard.nav.repos'), icon: FaFolderOpen, badge: stats.total },
     { id: 'published', label: t('dashboard.nav.published'), icon: FaLayerGroup, badge: stats.published },
+    { id: 'content', label: t('dashboard.nav.content'), icon: FaPenNib },
+    { id: 'media', label: t('dashboard.nav.media'), icon: FaImages },
     { id: 'settings', label: t('dashboard.nav.settings'), icon: FaCog },
   ];
 
@@ -801,8 +814,20 @@ function DashboardWorkspace({
       <div>
         <div className="flex items-center justify-between border-b border-border px-5 py-5">
           <div>
-            <Link to="/" className="font-display text-lg font-bold tracking-tight text-text">
-              <span className="text-gradient">ARNAUD</span> A.
+            <Link to="/" className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-text">
+              {content.brand.showLogoInNav && content.brand.logoUrl && (
+                <img
+                  src={content.brand.logoUrl}
+                  alt={`${content.brand.brandPrefix} ${content.brand.brandSuffix}`.trim() || 'Logo'}
+                  className="h-8 w-auto max-w-[130px] rounded-lg object-contain"
+                />
+              )}
+              {(content.brand.brandPrefix || content.brand.brandSuffix) && (
+                <span>
+                  <span className="text-gradient">{content.brand.brandPrefix}</span>{' '}
+                  {content.brand.brandSuffix}
+                </span>
+              )}
             </Link>
             <div className="mt-1 flex items-center gap-1.5">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -1031,75 +1056,42 @@ function DashboardWorkspace({
                 </Card>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.5fr_1fr]">
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between gap-4">
-                    <div>
-                      <CardTitle>{t('dashboard.overview.recentPublished')}</CardTitle>
-                      <CardDescription>{t('dashboard.overview.recentPublishedDesc')}</CardDescription>
-                    </div>
-                    <Button size="sm" variant="secondary" onClick={() => setActiveTab('repos')}>
-                      {t('dashboard.overview.manageAll')}
-                    </Button>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    {visibleRows.length === 0 ? (
-                      <p className="text-sm text-text-muted">{t('dashboard.emptyPublished')}</p>
-                    ) : (
-                      visibleRows.map((row, idx) => (
-                        <div
-                          key={row.repoName}
-                          className="flex items-center justify-between gap-4 rounded-xl border border-border bg-background p-3.5"
-                        >
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span className="text-xs font-bold text-primary">#{idx + 1}</span>
-                              <p className="truncate text-sm font-semibold text-text">{row.title}</p>
-                            </div>
-                            <p className="mt-0.5 truncate text-xs text-text-muted">{row.description}</p>
+              <OverviewCharts rows={rows} languages={availableLanguages} />
+
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between gap-4">
+                  <div>
+                    <CardTitle>{t('dashboard.overview.recentPublished')}</CardTitle>
+                    <CardDescription>{t('dashboard.overview.recentPublishedDesc')}</CardDescription>
+                  </div>
+                  <Button size="sm" variant="secondary" onClick={() => setActiveTab('repos')}>
+                    {t('dashboard.overview.manageAll')}
+                  </Button>
+                </CardHeader>
+                <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  {visibleRows.length === 0 ? (
+                    <p className="text-sm text-text-muted">{t('dashboard.emptyPublished')}</p>
+                  ) : (
+                    visibleRows.map((row, idx) => (
+                      <div
+                        key={row.repoName}
+                        className="flex items-center justify-between gap-4 rounded-xl border border-border bg-background p-3.5"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-bold text-primary">#{idx + 1}</span>
+                            <p className="truncate text-sm font-semibold text-text">{row.title}</p>
                           </div>
-                          <Badge variant={STATUS_BADGE_VARIANT[row.status]}>
-                            {t(`projects.status.${row.status}`)}
-                          </Badge>
+                          <p className="mt-0.5 truncate text-xs text-text-muted">{row.description}</p>
                         </div>
-                      ))
-                    )}
-                  </CardContent>
-                </Card>
-
-                <div className="space-y-6">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>{t('dashboard.overview.languageBreakdown')}</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      {availableLanguages.slice(0, 6).map((lang) => {
-                        const pct = stats.total ? Math.round((lang.count / stats.total) * 100) : 0;
-                        return (
-                          <div key={lang.name}>
-                            <div className="mb-1 flex items-center justify-between text-xs">
-                              <span className="font-medium text-text">{lang.name}</span>
-                              <span className="text-text-muted">
-                                {lang.count} ({pct}%)
-                              </span>
-                            </div>
-                            <div className="h-1.5 overflow-hidden rounded-full bg-surface-2">
-                              <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </CardContent>
-                  </Card>
-
-                  <Card className="border-primary/25 bg-primary/5">
-                    <CardHeader>
-                      <CardTitle className="text-base">{t('dashboard.overview.quickTipsTitle')}</CardTitle>
-                      <CardDescription>{t('dashboard.overview.quickTipsDesc')}</CardDescription>
-                    </CardHeader>
-                  </Card>
-                </div>
-              </div>
+                        <Badge variant={STATUS_BADGE_VARIANT[row.status]}>
+                          {t(`projects.status.${row.status}`)}
+                        </Badge>
+                      </div>
+                    ))
+                  )}
+                </CardContent>
+              </Card>
             </div>
           )}
 
@@ -1188,6 +1180,10 @@ function DashboardWorkspace({
             </div>
           )}
 
+          {!adminQuery.isLoading && activeTab === 'content' && <CmsEditorPanel />}
+
+          {!adminQuery.isLoading && activeTab === 'media' && <MediaLibraryPanel />}
+
           {!adminQuery.isLoading && activeTab === 'settings' && (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               <Card>
@@ -1231,7 +1227,7 @@ function DashboardWorkspace({
                   <div className="flex items-center justify-between rounded-xl border border-border bg-background px-4 py-3">
                     <span className="text-text-muted">{t('dashboard.settingsSection.githubUser')}</span>
                     <span className="font-mono font-medium text-text">
-                      {import.meta.env.VITE_GITHUB_USERNAME || profile.githubUsername}
+                      {content.githubSection.username}
                     </span>
                   </div>
                   <div className="flex items-center justify-between rounded-xl border border-border bg-background px-4 py-3">
